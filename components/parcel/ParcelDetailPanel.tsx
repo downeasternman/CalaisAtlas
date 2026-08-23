@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { ParcelWithSources } from "@/lib/types/parcel";
 import { forestEnrollmentFromAttrs } from "@/lib/tax/tree-growth";
@@ -144,6 +144,16 @@ export function ParcelDetailPanel({
 }: ParcelDetailPanelProps) {
   const [dataQualityOpen, setDataQualityOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [printStamp, setPrintStamp] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onBeforePrint = () => {
+      setDataQualityOpen(true);
+      setPrintStamp(new Date().toLocaleDateString("en-US"));
+    };
+    window.addEventListener("beforeprint", onBeforePrint);
+    return () => window.removeEventListener("beforeprint", onBeforePrint);
+  }, []);
 
   if (!loading && !parcel && !error) return null;
 
@@ -178,12 +188,34 @@ export function ParcelDetailPanel({
     }
   };
 
+  const handlePrintReport = () => {
+    setDataQualityOpen(true);
+    setPrintStamp(new Date().toLocaleDateString("en-US"));
+    window.print();
+  };
+
   return (
     <aside
       className="parcel-detail-panel motion-slide-up fixed inset-x-0 bottom-0 z-20 max-h-[70vh] overflow-y-auto rounded-t-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)]/95 p-4 shadow-lg backdrop-blur-sm md:absolute md:inset-x-auto md:bottom-4 md:left-4 md:right-auto md:max-h-[calc(100%-2rem)] md:w-[min(100%,22rem)] md:rounded-lg"
       aria-label="Parcel details"
     >
-      <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--color-border)] md:hidden" />
+      <div className="no-print mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--color-border)] md:hidden" />
+
+      {parcel ? (
+        <div className="parcel-print-header hidden print:block mb-4 border-b border-[var(--color-border)] pb-3">
+          <h1 className="font-[family-name:var(--font-fraunces)] text-xl text-[var(--color-ocean-deep)]">
+            Calais Atlas — Parcel Report
+          </h1>
+          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+            {[parcel.mapLot, parcel.municipalityName].filter(Boolean).join(" · ")}
+          </p>
+          {printStamp ? (
+            <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
+              Printed {printStamp}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
@@ -197,7 +229,17 @@ export function ParcelDetailPanel({
             <p className="text-xs text-[var(--color-text-secondary)]">{parcel.municipalityName}</p>
           ) : null}
         </div>
-        <div className="flex shrink-0 gap-1">
+        <div className="no-print flex shrink-0 gap-1">
+          {parcel ? (
+            <button
+              type="button"
+              onClick={handlePrintReport}
+              className="min-h-[44px] rounded px-2 py-1 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-land-paper)]"
+              aria-label="Print or export parcel report"
+            >
+              Print / Export Report
+            </button>
+          ) : null}
           {parcel ? (
             <button
               type="button"
@@ -222,6 +264,7 @@ export function ParcelDetailPanel({
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
 
       {parcel && !loading ? (
+        <div className="parcel-report-body">
         <dl className="space-y-3">
           {parcel.taxAmount != null && parcel.taxAmount !== "" ? (
             <Field label="Tax billed">
@@ -265,6 +308,8 @@ export function ParcelDetailPanel({
               </span>
             </Field>
           ) : null}
+
+          {/* Phase M: peer comparison table — mount here in parcel-report layout */}
 
           {parcel.accountNumber &&
           (isValidAccountNumber(parcel.accountNumber) ||
@@ -360,7 +405,8 @@ export function ParcelDetailPanel({
             </Field>
           ) : null}
         </dl>
-      ) : null}
+
+      {/* Phase N: investigator flags banner — mount here when observations prop exists */}
 
       {parcel?.warnings && parcel.warnings.length > 0 ? (
         <div className="mt-3 space-y-1">
@@ -374,35 +420,37 @@ export function ParcelDetailPanel({
           ))}
         </div>
       ) : null}
+        </div>
+      ) : null}
 
       {parcel ? (
         <div className="mt-3 border-t border-[var(--color-border)] pt-2">
           <button
             type="button"
             onClick={() => setDataQualityOpen((v) => !v)}
-            className="flex w-full items-center justify-between py-1 text-left text-xs font-medium text-[var(--color-text-primary)]"
+            className="no-print flex w-full items-center justify-between py-1 text-left text-xs font-medium text-[var(--color-text-primary)]"
             aria-expanded={dataQualityOpen}
           >
             Data quality
             <span>{dataQualityOpen ? "−" : "+"}</span>
           </button>
-          {dataQualityOpen ? (
-            <div className="space-y-1 pt-1 text-xs text-[var(--color-text-secondary)]">
-              {parcel.joinMethod && parcel.joinMethod !== "unjoined" ? (
-                <p>
-                  Join method: {parcel.joinMethod.replace(/_/g, " ")}
-                  {parcel.joinConfidence != null
-                    ? ` · confidence ${Math.round(parcel.joinConfidence * 100)}%`
-                    : ""}
-                </p>
-              ) : (
-                <p>Tax record not joined to this parcel geometry.</p>
-              )}
-              {parcel.acreageDiscrepancy ? (
-                <p>GIS and tax-book acreage disagree (not resolved).</p>
-              ) : null}
-            </div>
-          ) : null}
+          <div
+            className={`parcel-data-quality-content space-y-1 pt-1 text-xs text-[var(--color-text-secondary)]${dataQualityOpen ? "" : " hidden print:block"}`}
+          >
+            {parcel.joinMethod && parcel.joinMethod !== "unjoined" ? (
+              <p>
+                Join method: {parcel.joinMethod.replace(/_/g, " ")}
+                {parcel.joinConfidence != null
+                  ? ` · confidence ${Math.round(parcel.joinConfidence * 100)}%`
+                  : ""}
+              </p>
+            ) : (
+              <p>Tax record not joined to this parcel geometry.</p>
+            )}
+            {parcel.acreageDiscrepancy ? (
+              <p>GIS and tax-book acreage disagree (not resolved).</p>
+            ) : null}
+          </div>
         </div>
       ) : null}
 

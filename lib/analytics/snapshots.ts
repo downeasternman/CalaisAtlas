@@ -3,6 +3,7 @@ import {
   parcelSnapshotId,
   taxRecordSnapshotId,
   type AnalyticsRun,
+  type AnalyticsTerritoryType,
   type ParcelSnapshot,
   type TaxRecordSnapshot,
 } from "./types";
@@ -74,7 +75,10 @@ function moneyPair(source: string | null | undefined) {
   return { source: assessed, numeric: numericFromSource(assessed) };
 }
 
-export function buildUtSnapshots(input: SnapshotBuildInput): {
+export function buildSnapshots(
+  input: SnapshotBuildInput,
+  territoryType: AnalyticsTerritoryType,
+): {
   run: AnalyticsRun;
   parcelSnapshots: ParcelSnapshot[];
   taxRecordSnapshots: TaxRecordSnapshot[];
@@ -102,7 +106,7 @@ export function buildUtSnapshots(input: SnapshotBuildInput): {
       parcelId: parcel.id,
       taxYear: input.taxYear,
       geometryAsOf: input.geometryAsOf,
-      territoryType: "ut" as const,
+      territoryType,
       municipalityId: parcel.municipalityId,
       taxMunicipalityId: parcel.taxMunicipalityId,
       tpl: parcel.tpl,
@@ -156,7 +160,7 @@ export function buildUtSnapshots(input: SnapshotBuildInput): {
       taxRecordId: record.id,
       taxYear: year,
       valuationAsOf: input.valuationAsOf,
-      territoryType: "ut" as const,
+      territoryType,
       mapJoinKey: record.mapJoinKey,
       mapLot: record.mapLot,
       propertyId: record.propertyId,
@@ -189,7 +193,7 @@ export function buildUtSnapshots(input: SnapshotBuildInput): {
 
   const run: AnalyticsRun = {
     id: input.runId,
-    territoryType: "ut",
+    territoryType,
     taxYear: input.taxYear,
     geometryAsOf: input.geometryAsOf,
     valuationAsOf: input.valuationAsOf,
@@ -207,4 +211,12 @@ export function buildUtSnapshots(input: SnapshotBuildInput): {
   };
 
   return { run, parcelSnapshots, taxRecordSnapshots };
+}
+
+export function buildUtSnapshots(input: SnapshotBuildInput): {
+  run: AnalyticsRun;
+  parcelSnapshots: ParcelSnapshot[];
+  taxRecordSnapshots: TaxRecordSnapshot[];
+} {
+  return buildSnapshots(input, "ut");
 }

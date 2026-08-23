@@ -137,3 +137,57 @@ body {
     transform: translateY(0);
   }
 }
+
+@media print {
+  @page {
+    size: letter;
+    margin: 0.6in;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    background: #fff !important;
+    color: #1a2a32 !important;
+  }
+
+  header,
+  .map-container > *:not(.parcel-detail-panel),
+  .no-print {
+    display: none !important;
+  }
+
+  .parcel-detail-panel {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    background: #fff !important;
+    padding: 0 !important;
+    animation: none !important;
+    page-break-inside: avoid;
+  }
+
+  .parcel-print-header {
+    display: block !important;
+  }
+
+  .parcel-report-body {
+    page-break-inside: avoid;
+  }
+
+  .parcel-data-quality-content {
+    display: block !important;
+  }
+
+  .parcel-detail-panel a[href]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+}

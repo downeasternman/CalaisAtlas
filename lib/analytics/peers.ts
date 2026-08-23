@@ -262,7 +262,7 @@ export function explainTaxableResidual(score: ParcelValuationScore): string | nu
       : metric.peer.kind === "knn"
         ? " (k-nearest comparable parcels)"
         : "";
-  const place = score.municipalityId ?? "unknown township";
+  const place = score.municipalityId ?? "unknown municipality";
   const pct =
     metric.percentile != null ? (metric.percentile * 100).toFixed(1) : "n/a";
   const mad =

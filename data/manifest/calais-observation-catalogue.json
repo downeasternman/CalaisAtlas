@@ -1,0 +1,376 @@
+{
+  "generatedAt": "2026-08-23T14:05:29.115Z",
+  "taxYear": 2025,
+  "municipalityId": "calais",
+  "count": 28,
+  "byType": {
+    "land_building_vs_taxable_exemption_null": 1,
+    "similar_name_adjacent": 26,
+    "unjoined_tax_records": 1
+  },
+  "note": "Deterministic combination scans. Not findings of error or wrongdoing.",
+  "catalogue": [
+    {
+      "id": "obs:land_building_vs_taxable_exemption_null:calais",
+      "observationType": "land_building_vs_taxable_exemption_null",
+      "unit": "pattern",
+      "scope": "calais",
+      "priority": "low",
+      "parcelCount": 5,
+      "ownerIds": [],
+      "hypothesis": "Land plus building is much larger than taxable value, and exemption is still null after re-parse. Null means not extracted, not zero."
+    },
+    {
+      "id": "obs:similar_name_adjacent:BELL ENTERPRISES~BELL ENTERPRISES INC",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 3,
+      "ownerIds": [
+        "BELL ENTERPRISES",
+        "BELL ENTERPRISES INC"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:BOUDREAU LINA~BOUDREAU LINAWATI",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 5,
+      "ownerIds": [
+        "BOUDREAU LINA",
+        "BOUDREAU LINAWATI"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:CHAMBERS JOHN~CHAMBERS JOHN &~CHAMBERS JOHN SR~CHAMBERS JOHN V~CHAMBERS JOHN V SR",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 20,
+      "ownerIds": [
+        "CHAMBERS JOHN",
+        "CHAMBERS JOHN &",
+        "CHAMBERS JOHN SR",
+        "CHAMBERS JOHN V",
+        "CHAMBERS JOHN V SR"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:CITY OF CALAIS~CITY OF CALAIS LIBRARY~CITY OF CALAIS RED",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 86,
+      "ownerIds": [
+        "CITY OF CALAIS",
+        "CITY OF CALAIS LIBRARY",
+        "CITY OF CALAIS RED"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:CLARK ALLEN~CLARK ALLEN H",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 5,
+      "ownerIds": [
+        "CLARK ALLEN",
+        "CLARK ALLEN H"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:CLARK KENNETH~CLARK KENNETH D",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 6,
+      "ownerIds": [
+        "CLARK KENNETH",
+        "CLARK KENNETH D"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:COLE DONALD E JR~COLE DONALD JR",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 5,
+      "ownerIds": [
+        "COLE DONALD E JR",
+        "COLE DONALD JR"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:COLE PETER S &~COLE PETER S & JT",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 2,
+      "ownerIds": [
+        "COLE PETER S &",
+        "COLE PETER S & JT"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:DELANEY LLOYD & JT~DELANEY LLOYD M & JT",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 3,
+      "ownerIds": [
+        "DELANEY LLOYD & JT",
+        "DELANEY LLOYD M & JT"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:DINEEN JUNE~DINEEN JUNE I",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 2,
+      "ownerIds": [
+        "DINEEN JUNE",
+        "DINEEN JUNE I"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:EARLE DALE~EARLE DALE E",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 3,
+      "ownerIds": [
+        "EARLE DALE",
+        "EARLE DALE E"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:GONZALEZ LUIS &~GONZALEZ LUIS J &",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 4,
+      "ownerIds": [
+        "GONZALEZ LUIS &",
+        "GONZALEZ LUIS J &"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:GRASS DALE~GRASS DALE R",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 4,
+      "ownerIds": [
+        "GRASS DALE",
+        "GRASS DALE R"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:HIGGINS PETER~HIGGINS PETER W",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 2,
+      "ownerIds": [
+        "HIGGINS PETER",
+        "HIGGINS PETER W"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:JOHNSON RUSSELL &~JOHNSON RUSSELL F",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 5,
+      "ownerIds": [
+        "JOHNSON RUSSELL &",
+        "JOHNSON RUSSELL F"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:KRUG JOSEPH~KRUG JOSEPH S",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 5,
+      "ownerIds": [
+        "KRUG JOSEPH",
+        "KRUG JOSEPH S"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:LEON PETER~LEON PETER W",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 3,
+      "ownerIds": [
+        "LEON PETER",
+        "LEON PETER W"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:LYFORD ALAN~LYFORD ALAN R",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 5,
+      "ownerIds": [
+        "LYFORD ALAN",
+        "LYFORD ALAN R"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:MCLAUGHLIN GEORGE J JR~MCLAUGHLIN GEORGE JR",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 3,
+      "ownerIds": [
+        "MCLAUGHLIN GEORGE J JR",
+        "MCLAUGHLIN GEORGE JR"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:MINGO RICHARD &~MINGO RICHARD A",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 12,
+      "ownerIds": [
+        "MINGO RICHARD &",
+        "MINGO RICHARD A"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:MOTIV8ER PRODUCTIONS~MOTIV8R PRODUCTIONS",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 3,
+      "ownerIds": [
+        "MOTIV8ER PRODUCTIONS",
+        "MOTIV8R PRODUCTIONS"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:PRATT IAN~PRATT IAN J",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 4,
+      "ownerIds": [
+        "PRATT IAN",
+        "PRATT IAN J"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:REYNOLDS ROBERT &~REYNOLDS ROBERT P",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 2,
+      "ownerIds": [
+        "REYNOLDS ROBERT &",
+        "REYNOLDS ROBERT P"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:RUSSELL ANGALEAH~RUSSELL ANGALEAH S",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 2,
+      "ownerIds": [
+        "RUSSELL ANGALEAH",
+        "RUSSELL ANGALEAH S"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:SCOTT ANNE~SCOTT ANNE E",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 3,
+      "ownerIds": [
+        "SCOTT ANNE",
+        "SCOTT ANNE E"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:similar_name_adjacent:THORUM MARK~THORUM MARK S",
+      "observationType": "similar_name_adjacent",
+      "unit": "cluster",
+      "scope": "calais",
+      "priority": "medium",
+      "parcelCount": 5,
+      "ownerIds": [
+        "THORUM MARK",
+        "THORUM MARK S"
+      ],
+      "hypothesis": "Potential ownership relationship requiring review. Exact normalized strings differ, so these are not the same entity."
+    },
+    {
+      "id": "obs:unjoined_tax_records:calais-2025",
+      "observationType": "unjoined_tax_records",
+      "unit": "absence",
+      "scope": "calais",
+      "priority": "low",
+      "parcelCount": 0,
+      "ownerIds": [],
+      "hypothesis": "These are tax records without land geometry — not cheap land and not missing owners on a map."
+    }
+  ]
+}

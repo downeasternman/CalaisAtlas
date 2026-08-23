@@ -1,0 +1,193 @@
+{
+  "generatedAt": "2026-08-23T14:05:14.730Z",
+  "municipalityId": "calais",
+  "crs": "EPSG:26919",
+  "snapM": 2,
+  "knnK": 25,
+  "parcels": 2771,
+  "withGeometry": 2771,
+  "withTouches": 2751,
+  "neighborRows": 165222,
+  "knnRows": 69275,
+  "touchRows": 95947,
+  "lagTaxableKnnSet": 2770,
+  "lagResidualKnnSet": 2029,
+  "unjoinedNotScoredAsColdSpots": 741,
+  "mostIsolated": [
+    {
+      "parcelId": "org-calais-29070-031-053",
+      "nnDistanceM": 853.2041036945475,
+      "touchCount": 4,
+      "compactness": 0.6993921790876498,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-031-051",
+      "nnDistanceM": 819.0591176325481,
+      "touchCount": 5,
+      "compactness": 0.7640154854397952,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-034-040",
+      "nnDistanceM": 735.2013582373268,
+      "touchCount": 2,
+      "compactness": 0.5218677915626543,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-026-014",
+      "nnDistanceM": 641.2781125684971,
+      "touchCount": 8,
+      "compactness": 0.3650403900063679,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-033-110",
+      "nnDistanceM": 629.1230632739379,
+      "touchCount": 8,
+      "compactness": 0.27649309039144127,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-029-171",
+      "nnDistanceM": 582.8239783320704,
+      "touchCount": 7,
+      "compactness": 0.2793616814494559,
+      "lagSkipReason": "unjoined"
+    },
+    {
+      "parcelId": "org-calais-29070-033-111",
+      "nnDistanceM": 578.4376271465443,
+      "touchCount": 7,
+      "compactness": 0.6759998728983789,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-034-042",
+      "nnDistanceM": 567.4211254044665,
+      "touchCount": 3,
+      "compactness": 0.3527960365608943,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-028-028",
+      "nnDistanceM": 560.880904061496,
+      "touchCount": 2,
+      "compactness": 0.6013329998917728,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-034-050",
+      "nnDistanceM": 525.2109624357828,
+      "touchCount": 11,
+      "compactness": 0.34109570490700003,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-034-050",
+      "nnDistanceM": 525.2109624357828,
+      "touchCount": 11,
+      "compactness": 0.13200650325463817,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-037-109-001",
+      "nnDistanceM": 510.22471121007567,
+      "touchCount": 15,
+      "compactness": 0.4132387900486907,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-037-109-001",
+      "nnDistanceM": 510.22471121007567,
+      "touchCount": 15,
+      "compactness": 0.4024165031002935,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-034-049",
+      "nnDistanceM": 489.89660430672814,
+      "touchCount": 7,
+      "compactness": 0.38099254828162776,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-034-049",
+      "nnDistanceM": 489.89660430672814,
+      "touchCount": 7,
+      "compactness": 0.5970510056758688,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-034-049",
+      "nnDistanceM": 489.89660430672814,
+      "touchCount": 7,
+      "compactness": 0.5240481550165699,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-029-008",
+      "nnDistanceM": 484.706639849574,
+      "touchCount": 12,
+      "compactness": 0.7840017492684613,
+      "lagSkipReason": "unjoined"
+    },
+    {
+      "parcelId": "org-calais-29070-029-007",
+      "nnDistanceM": 484.706639849574,
+      "touchCount": 6,
+      "compactness": 0.46582918693136355,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-029-008",
+      "nnDistanceM": 484.706639849574,
+      "touchCount": 12,
+      "compactness": 0.6455024050524154,
+      "lagSkipReason": "unjoined"
+    },
+    {
+      "parcelId": "org-calais-29070-034-043",
+      "nnDistanceM": 481.8691512757538,
+      "touchCount": 3,
+      "compactness": 0.2957553804406394,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-034-043",
+      "nnDistanceM": 481.8691512757538,
+      "touchCount": 3,
+      "compactness": 0.5606659072452524,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-029-010",
+      "nnDistanceM": 460.98942499106175,
+      "touchCount": 0,
+      "compactness": 0.35266141435465814,
+      "lagSkipReason": "unjoined"
+    },
+    {
+      "parcelId": "org-calais-29070-029-009",
+      "nnDistanceM": 460.98942499106175,
+      "touchCount": 12,
+      "compactness": 0.417747213831748,
+      "lagSkipReason": "unjoined"
+    },
+    {
+      "parcelId": "org-calais-29070-033-112",
+      "nnDistanceM": 454.7277480413374,
+      "touchCount": 12,
+      "compactness": 0.6225967749531098,
+      "lagSkipReason": null
+    },
+    {
+      "parcelId": "org-calais-29070-033-112",
+      "nnDistanceM": 454.7277480413374,
+      "touchCount": 12,
+      "compactness": 0.6731965226310703,
+      "lagSkipReason": null
+    }
+  ]
+}

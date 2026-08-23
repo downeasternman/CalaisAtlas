@@ -35,6 +35,7 @@
     "etl:search:index": "tsx scripts/etl/build-parcel-search-index.ts",
     "tiles:parcels": "tsx scripts/tiles/build-parcels.ts",
     "release:package": "tsx scripts/release/package-calais-release.ts",
+    "phase:calais:analytics": "tsx scripts/etl/tax/snapshot-organized.ts --town=calais && tsx scripts/etl/tax/build-organized-features.ts --town=calais && tsx scripts/etl/tax/build-organized-peers.ts --town=calais && tsx scripts/etl/tax/build-organized-spatial.ts --town=calais && tsx scripts/etl/tax/build-organized-ownership.ts --town=calais && tsx scripts/etl/tax/build-organized-observations.ts --town=calais && tsx scripts/etl/tax/build-organized-investigator.ts --town=calais",
     "phase:calais": "pnpm etl:org:geometry && pnpm etl:org:download --town=calais && pnpm etl:org:parse --town=calais && pnpm etl:org:join --town=calais && pnpm etl:org:cards:parse && pnpm etl:org:cards:backup && pnpm etl:merge:parcels && pnpm etl:search:index && pnpm tiles:parcels && pnpm etl:org:report --town=calais && pnpm exec tsx scripts/etl/tax/audit-parent-joins.ts && pnpm release:package"
   },
   "dependencies": {

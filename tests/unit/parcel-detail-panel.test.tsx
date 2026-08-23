@@ -143,3 +143,13 @@ describe("ParcelDetailPanel classification tax savings", () => {
     expect(html).not.toContain(SAVINGS_PREFIX);
   });
 });
+
+describe("ParcelDetailPanel print report", () => {
+  it("includes print action and print header markup when parcel is loaded", () => {
+    const html = renderPanel(baseParcel());
+    expect(html).toContain("Print / Export Report");
+    expect(html).toContain("aria-label=\"Print or export parcel report\"");
+    expect(html).toContain("parcel-print-header");
+    expect(html).toContain("Calais Atlas — Parcel Report");
+  });
+});

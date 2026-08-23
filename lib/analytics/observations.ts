@@ -1,4 +1,5 @@
 import { isInstitutionalBaseline, analyticalNormalizeOwner } from "./owner-normalize";
+import type { ObservationRuleId, ObservationTerritoryConfig } from "./observation-config";
 import type { ParcelFeature } from "./features";
 import type { GraphEdge, OwnerEntity } from "./ownership";
 import type { ParcelValuationScore } from "./peers";
@@ -101,6 +102,7 @@ export interface ObservationBuildInput {
   taxYear: number;
   createdAt: string;
   gitSha: string | null;
+  territory: ObservationTerritoryConfig;
   snapshots: ParcelSnapshot[];
   features: ParcelFeature[];
   scores: ParcelValuationScore[];
@@ -140,7 +142,14 @@ function vpaTownship(score: ParcelValuationScore | undefined) {
 }
 
 export function buildObservations(input: ObservationBuildInput): Observation[] {
-  const organized = new Set(input.organizedMunicipalityIds);
+  const territory = input.territory;
+  const rules = territory.enabledRules;
+  const organized = new Set(
+    input.organizedMunicipalityIds.length > 0
+      ? input.organizedMunicipalityIds
+      : territory.organizedMunicipalityIds,
+  );
+  const coastalIds = territory.coastalMunicipalityIds ?? new Set<string>();
   const featureById = new Map(input.features.map((f) => [f.parcelId, f] as const));
   const snapById = new Map(input.snapshots.map((s) => [s.parcelId, s] as const));
   const scoreById = new Map(input.scores.map((s) => [s.parcelId, s] as const));
@@ -171,6 +180,7 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
 
   const out: Observation[] = [];
 
+  if (rules.has("similar_name_adjacent")) {
   const similarAdj = input.graphEdges.filter(
     (e) => e.type === "similar_name" && e.evidence?.adjacent === true,
   );
@@ -224,7 +234,7 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
       confidence: 0.55,
       priority: "medium",
       dimensions: { ownership: true, relationship: true, spatial: true },
-      scope: "ut",
+      scope: territory.scopeDefault,
       parcelIds,
       ownerIds,
       clusterIds: [],
@@ -237,7 +247,7 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
       evidence: edges.map((e) => ({
         field: "similar_name",
         sourceRecordId: e.id,
-        sourceDocumentId: "mrs-ut-valuation-2025",
+        sourceDocumentId: territory.taxSourceId,
         transform: "token_sort_jaro_winkler>=0.92 AND adjacent AND different exact owner",
         value: { from: e.source, to: e.target, score: e.score },
       })),
@@ -267,7 +277,9 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
       ...base,
     });
   }
+  }
 
+  if (rules.has("high_local_share_low_vpa")) {
   for (const ent of input.entities) {
     for (const share of ent.townshipShares) {
       if (share.acreShare == null || share.acreShare < OBSERVATION_PARAMS.highShareLowVpa.minTownshipAcreShare) {
@@ -288,7 +300,7 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
       const sample = scoreById.get(lowVpa[0]!.parcelId);
       const metric = vpaTownship(sample);
       const institutional = ent.institutionalBaseline;
-      const coastal = share.municipalityId === "trescott-twp";
+      const coastal = coastalIds.has(share.municipalityId);
       out.push({
         id: obsId("high_local_share_low_vpa", `${ent.nameNormalized}~${share.municipalityId}`),
         observationType: "high_local_share_low_vpa",
@@ -318,7 +330,7 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
           {
             field: "maxTownshipAcreShare",
             sourceRecordId: ent.id,
-            sourceDocumentId: "mrs-ut-parcels",
+            sourceDocumentId: territory.geometrySourceId,
             transform: "owner gis acres / township gis acres",
             value: share.acreShare,
           },
@@ -350,7 +362,9 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
       });
     }
   }
+  }
 
+  if (rules.has("unjoined_plat_hole")) {
   const holeByTownship = new Map<string, string[]>();
   for (const f of input.features) {
     if (!f.unjoinedFlag) continue;
@@ -395,7 +409,7 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
         {
           field: "tplFamily",
           sourceRecordId: null,
-          sourceDocumentId: "mrs-ut-parcels",
+          sourceDocumentId: territory.geometrySourceId,
           transform: "unjoined AND touch neighbors mostly joined wa_map",
           value: { families: [...families], params: OBSERVATION_PARAMS.platHole },
         },
@@ -418,7 +432,9 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
       ...base,
     });
   }
+  }
 
+  if (rules.has("township_join_gap")) {
   const townshipStats = new Map<string, { n: number; joined: number }>();
   for (const f of input.features) {
     const twp = snapById.get(f.parcelId)?.municipalityId;
@@ -475,7 +491,7 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
         {
           field: "joinRate",
           sourceRecordId: twp,
-          sourceDocumentId: "mrs-ut-parcels",
+          sourceDocumentId: territory.geometrySourceId,
           transform: "joined parcels / township parcels",
           value: { joinRate, joined: stat.joined, n: stat.n, highJoinNeighbors: highNeighbors },
         },
@@ -496,7 +512,9 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
       ...base,
     });
   }
+  }
 
+  if (rules.has("copied_multilot_acre_spread")) {
   const byGroup = new Map<string, ParcelFeature[]>();
   for (const f of input.features) {
     if (!f.multiLotGroupId) continue;
@@ -541,7 +559,7 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
         {
           field: "gisAcreage",
           sourceRecordId: gid,
-          sourceDocumentId: "mrs-ut-parcels",
+          sourceDocumentId: territory.geometrySourceId,
           transform: "copied_full_assessment group max/min GIS acres",
           value: { minA, maxA, ratio, range, lotCount: group.length },
         },
@@ -569,7 +587,9 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
       ...base,
     });
   }
+  }
 
+  if (rules.has("mail_organized_peer_deviant")) {
   const mailHits = input.snapshots.filter((s) => {
     if (!s.taxMunicipalityId || !organized.has(s.taxMunicipalityId)) return false;
     if (!s.municipalityId || organized.has(s.municipalityId)) return false;
@@ -582,14 +602,14 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
   });
   if (mailHits.length > 0) {
     out.push({
-      id: obsId("mail_organized_peer_deviant", "ut"),
+      id: obsId("mail_organized_peer_deviant", territory.scopeDefault),
       observationType: "mail_organized_peer_deviant",
       unit: "pattern",
       severity: "low",
       confidence: 0.45,
       priority: "low",
       dimensions: { valuation: true, ownership: true },
-      scope: "ut",
+      scope: territory.scopeDefault,
       parcelIds: mailHits.map((s) => s.parcelId).sort(),
       ownerIds: [],
       clusterIds: [],
@@ -602,7 +622,7 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
       evidence: mailHits.slice(0, 25).map((s) => ({
         field: "taxMunicipalityId",
         sourceRecordId: s.parcelId,
-        sourceDocumentId: "mrs-ut-valuation-2025",
+        sourceDocumentId: territory.taxSourceId,
         transform: "mail city organized AND GIS UT AND peer percentile extreme",
         value: {
           taxMunicipalityId: s.taxMunicipalityId,
@@ -628,7 +648,9 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
       ...base,
     });
   }
+  }
 
+  if (rules.has("land_building_vs_taxable_exemption_null")) {
   const exemptionGaps = new Map<string, string[]>();
   for (const f of input.features) {
     if (f.exemption != null) continue;
@@ -666,7 +688,7 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
         {
           field: "landPlusBuilding",
           sourceRecordId: sorted[0] ?? null,
-          sourceDocumentId: "mrs-ut-valuation-2025",
+          sourceDocumentId: territory.taxSourceId,
           transform: "land+building >> taxable AND exemption null",
           value: { ...OBSERVATION_PARAMS.landBuildingVsTaxable, count: sorted.length },
         },
@@ -690,18 +712,20 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
       ...base,
     });
   }
+  }
 
+  if (rules.has("unjoined_tax_records")) {
   const unjoinedTax = input.taxRecordSnapshots.filter((t) => !t.joinedToGeometry);
   if (unjoinedTax.length > 0) {
     out.push({
-      id: obsId("unjoined_tax_records", `ut-${input.taxYear}`),
+      id: obsId("unjoined_tax_records", `${territory.scopeDefault}-${input.taxYear}`),
       observationType: "unjoined_tax_records",
       unit: "absence",
       severity: "low",
       confidence: 0.95,
       priority: "low",
       dimensions: { data_quality: true, structural: true },
-      scope: "ut",
+      scope: territory.scopeDefault,
       parcelIds: [],
       ownerIds: [],
       clusterIds: [],
@@ -715,7 +739,7 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
         {
           field: "joinedToGeometry",
           sourceRecordId: null,
-          sourceDocumentId: "mrs-ut-valuation-2025",
+          sourceDocumentId: territory.taxSourceId,
           transform: "tax_record_snapshots where joinedToGeometry=false",
           value: {
             count: unjoinedTax.length,
@@ -739,7 +763,9 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
       ...base,
     });
   }
+  }
 
+  if (rules.has("vacant_tract_among_improved")) {
   const vacantHits = new Map<string, string[]>();
   for (const f of input.features) {
     if (!f.vacantFlag) continue;
@@ -772,7 +798,7 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
       confidence: 0.5,
       priority: institutional ? "suppressed" : "low",
       dimensions: { spatial: true, valuation: true, distribution: true },
-      scope: "ut",
+      scope: territory.scopeDefault,
       parcelIds: sorted,
       ownerIds: owner === "_unknown" ? [] : [owner],
       clusterIds: [],
@@ -786,7 +812,7 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
         {
           field: "vacantFlag",
           sourceRecordId: sorted[0] ?? null,
-          sourceDocumentId: "mrs-ut-parcels",
+          sourceDocumentId: territory.geometrySourceId,
           transform: "large vacant tract with mostly improved touch neighbors",
           value: { ...OBSERVATION_PARAMS.vacantAmongImproved, count: sorted.length },
         },
@@ -808,6 +834,7 @@ export function buildObservations(input: ObservationBuildInput): Observation[] {
       calculationProvenance: provenance({ ...OBSERVATION_PARAMS.vacantAmongImproved }),
       ...base,
     });
+  }
   }
 
   return out.sort((a, b) => a.id.localeCompare(b.id));

@@ -63,6 +63,17 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 - Parcel panel shows estimated annual tax savings for exemption and tree-growth classifications (Calais 2025 mill rate)
 
+### Added (P0)
+
+- Print/export parcel report from detail panel (browser print, assessor one-pager layout)
+
+### Added (I)
+
+- Generalized analytics snapshots and observations for organized towns (`buildSnapshots`, territory config)
+- Calais F1–F7 analytics pipeline (`pnpm phase:calais:analytics`) with peer residuals and observations JSON
+- `lib/analytics/query.ts` helpers to index scores and filter public observations by parcel
+- `docs/CALAIS-TOP-FINDINGS.md` review note from manifest outputs
+
 - Over-join that painted BAILEY (and similar) onto sibling `003-001-*` parcels via parent map-lot keys
 - Basemap drew road lines without street-name labels despite OSM `name` in tiles
 

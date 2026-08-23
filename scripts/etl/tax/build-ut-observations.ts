@@ -9,6 +9,7 @@ import type { ParcelValuationScore } from "@/lib/analytics/peers";
 import type { ParcelSpatialFeature, SpatialNeighborRow } from "@/lib/analytics/spatial";
 import type { ParcelSnapshot, TaxRecordSnapshot } from "@/lib/analytics/types";
 import { loadOrganizedTownsManifest } from "@/lib/tax/organized-municipalities";
+import { UT_OBSERVATION_CONFIG } from "@/lib/analytics/observation-config";
 import { MANIFEST_DIR, ensureDirs, readJson, writeJson } from "../paths";
 import {
   ANALYTICS_DIR,
@@ -53,6 +54,7 @@ async function main() {
     taxYear: 2025,
     createdAt: new Date().toISOString(),
     gitSha: process.env.GIT_SHA ?? null,
+    territory: UT_OBSERVATION_CONFIG,
     snapshots,
     features,
     scores,

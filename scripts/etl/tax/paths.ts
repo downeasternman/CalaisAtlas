@@ -75,3 +75,56 @@ export function organizedTaxRecordsJson(municipalityId: string): string {
 export function organizedBatchesJson(municipalityId: string): string {
   return path.join(TAX_PROCESSED_DIR, "organized", `${municipalityId}-batches.json`);
 }
+
+export interface OrganizedAnalyticsPaths {
+  analyticsRuns: string;
+  parcelSnapshots: string;
+  taxRecordSnapshots: string;
+  features: string;
+  valuationScores: string;
+  valuationCatalogue: string;
+  spatial: string;
+  neighbors: string;
+  ownerEntities: string;
+  ownershipGraph: string;
+  ownershipClusters: string;
+  observations: string;
+  investigatorPackets: string;
+  investigatorHypotheses: string;
+}
+
+export function organizedAnalyticsPaths(municipalityId: string): OrganizedAnalyticsPaths {
+  const prefix = path.join(ANALYTICS_DIR, municipalityId);
+  return {
+    analyticsRuns: path.join(ANALYTICS_DIR, `${municipalityId}-analytics-runs.json`),
+    parcelSnapshots: `${prefix}-parcel-snapshots.json`,
+    taxRecordSnapshots: `${prefix}-tax-record-snapshots.json`,
+    features: `${prefix}-parcel-features.json`,
+    valuationScores: `${prefix}-valuation-scores.json`,
+    valuationCatalogue: `${prefix}-valuation-catalogue.json`,
+    spatial: `${prefix}-parcel-spatial.json`,
+    neighbors: `${prefix}-spatial-neighbors.json`,
+    ownerEntities: `${prefix}-owner-entities.json`,
+    ownershipGraph: `${prefix}-ownership-graph.json`,
+    ownershipClusters: `${prefix}-ownership-clusters.json`,
+    observations: `${prefix}-observations.json`,
+    investigatorPackets: `${prefix}-investigator-packets.json`,
+    investigatorHypotheses: `${prefix}-investigator-hypotheses.json`,
+  };
+}
+
+export function organizedValuationCatalogueManifest(municipalityId: string): string {
+  return path.join(MANIFEST_DIR, `${municipalityId}-valuation-catalogue.json`);
+}
+
+export function organizedObservationCatalogueManifest(municipalityId: string): string {
+  return path.join(MANIFEST_DIR, `${municipalityId}-observation-catalogue.json`);
+}
+
+export function organizedInvestigatorSummaryManifest(municipalityId: string): string {
+  return path.join(MANIFEST_DIR, `${municipalityId}-investigator-summary.json`);
+}
+
+export function organizedSpatialSummaryManifest(municipalityId: string): string {
+  return path.join(MANIFEST_DIR, `${municipalityId}-spatial-summary.json`);
+}
