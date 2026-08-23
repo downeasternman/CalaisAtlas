@@ -8,6 +8,7 @@ import { CALAIS_2025_MILL_RATE } from "@/lib/tax/commitment-parser";
 import { isValidAccountNumber } from "@/lib/tax/owner-validate";
 import { SourceCitation } from "@/components/source/SourceCitation";
 import { PublicDisclaimer } from "@/components/meta/PublicDisclaimer";
+import { ComparableParcels } from "@/components/parcel/ComparableParcels";
 
 type ParcelDetailPanelProps = {
   parcel: ParcelWithSources | null;
@@ -309,7 +310,8 @@ export function ParcelDetailPanel({
             </Field>
           ) : null}
 
-          {/* Phase M: peer comparison table — mount here in parcel-report layout */}
+          {/* Comparable Assessments (Phase M) */}
+          <ComparableParcels parcelId={parcel.id} />
 
           {parcel.accountNumber &&
           (isValidAccountNumber(parcel.accountNumber) ||

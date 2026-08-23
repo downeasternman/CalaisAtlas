@@ -74,6 +74,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - `lib/analytics/query.ts` helpers to index scores and filter public observations by parcel
 - `docs/CALAIS-TOP-FINDINGS.md` review note from manifest outputs
 
+### Added (M)
+
+- Comparable Assessments panel section with acreage-band peer table and 15% variance highlight
+
 - Over-join that painted BAILEY (and similar) onto sibling `003-001-*` parcels via parent map-lot keys
 - Basemap drew road lines without street-name labels despite OSM `name` in tiles
 
