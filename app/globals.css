@@ -181,6 +181,33 @@ body {
     page-break-inside: avoid;
   }
 
+  .parcel-comparables-loading,
+  .parcel-observations-loading {
+    display: none !important;
+  }
+
+  .comparable-assessments-section table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  .comparable-assessments-section th,
+  .comparable-assessments-section td {
+    border: 1px solid #666;
+    padding: 0.25rem 0.35rem;
+  }
+
+  .investigator-flags-banner > div {
+    border: 1px solid #666 !important;
+    background: #f3f3f3 !important;
+    color: #1a2a32 !important;
+  }
+
+  .comparable-assessments-section,
+  .investigator-flags-banner {
+    page-break-inside: avoid;
+  }
+
   .parcel-data-quality-content {
     display: block !important;
   }

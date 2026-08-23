@@ -9,7 +9,7 @@ export function InvestigatorFlagsBanner({ observations }: InvestigatorFlagsBanne
   if (observations.length === 0) return null;
 
   return (
-    <div className="mt-3 space-y-2">
+    <div className="investigator-flags-banner mt-3 space-y-2">
       {observations.map((observation) => (
         <div
           key={observation.id}

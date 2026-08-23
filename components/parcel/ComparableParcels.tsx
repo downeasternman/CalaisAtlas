@@ -38,7 +38,7 @@ export function ComparableAssessmentsContent({ data }: { data: ComparablePeersRe
   const varianceLabel = formatVariance(data.varianceFromMedian);
 
   return (
-    <div className="mt-3 border-t border-[var(--color-border)] pt-3">
+    <div className="comparable-assessments-section mt-3 border-t border-[var(--color-border)] pt-3">
       <h3 className="text-xs font-medium text-[var(--color-text-primary)]">
         Comparable Assessments
       </h3>
@@ -154,7 +154,7 @@ export function ComparableParcels({ parcelId }: ComparableParcelsProps) {
 
   if (loading) {
     return (
-      <div className="mt-3 border-t border-[var(--color-border)] pt-3">
+      <div className="parcel-comparables-loading mt-3 border-t border-[var(--color-border)] pt-3">
         <p className="text-xs text-[var(--color-text-secondary)]">Loading comparable assessments…</p>
       </div>
     );

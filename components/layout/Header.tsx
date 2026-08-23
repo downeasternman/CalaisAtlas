@@ -3,6 +3,8 @@
 import type { PlaceSearchResult } from "@/lib/types/explorer";
 import { PropertySearch } from "@/components/search/PropertySearch";
 import { DataStatusLink } from "@/components/meta/DataStatusLink";
+import { ParcelExportMenu } from "@/components/export/ParcelExportMenu";
+import type { CohortVisibility } from "@/components/map/ParcelValuationLegend";
 
 type HeaderProps = {
   onPlaceSelect: (place: PlaceSearchResult) => void;
@@ -10,6 +12,8 @@ type HeaderProps = {
   observationsCount?: number;
   onToggleObservationsFeed?: () => void;
   observationsFeedOpen?: boolean;
+  cohortVisibility?: CohortVisibility;
+  flaggedCount?: number;
 };
 
 export function Header({
@@ -18,6 +22,8 @@ export function Header({
   observationsCount = 0,
   onToggleObservationsFeed,
   observationsFeedOpen = false,
+  cohortVisibility = "both",
+  flaggedCount = 0,
 }: HeaderProps) {
   return (
     <header className="atlas-grain relative z-20 border-b border-[var(--color-border)] bg-[var(--color-surface-elevated)]/90 backdrop-blur-sm">
@@ -37,6 +43,10 @@ export function Header({
               onParcelSelect={onParcelSelect}
             />
             <div className="flex items-center gap-2">
+              <ParcelExportMenu
+                cohortVisibility={cohortVisibility}
+                flaggedCount={flaggedCount}
+              />
               {onToggleObservationsFeed && observationsCount > 0 ? (
                 <button
                   type="button"

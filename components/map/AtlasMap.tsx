@@ -42,6 +42,8 @@ type AtlasMapProps = {
   flaggedParcelIds: string[];
   showFlaggedParcels: boolean;
   onShowFlaggedParcelsChange: (show: boolean) => void;
+  cohortVisibility: CohortVisibility;
+  onCohortVisibilityChange: (mode: CohortVisibility) => void;
   onParcelSelect: (parcelId: string) => void;
 };
 
@@ -52,11 +54,12 @@ export function AtlasMap({
   flaggedParcelIds,
   showFlaggedParcels,
   onShowFlaggedParcelsChange,
+  cohortVisibility,
+  onCohortVisibilityChange,
   onParcelSelect,
 }: AtlasMapProps) {
   const mapRef = useRef<MapRef>(null);
   const [asOfDate, setAsOfDate] = useState<string | null>(null);
-  const [cohortVisibility, setCohortVisibility] = useState<CohortVisibility>("both");
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -182,7 +185,7 @@ export function AtlasMap({
       <MapAttribution asOfDate={asOfDate} />
       <ParcelValuationLegend
         cohortVisibility={cohortVisibility}
-        onCohortVisibilityChange={setCohortVisibility}
+        onCohortVisibilityChange={onCohortVisibilityChange}
         showFlaggedParcels={showFlaggedParcels}
         onShowFlaggedParcelsChange={onShowFlaggedParcelsChange}
         flaggedCount={flaggedParcelIds.length}

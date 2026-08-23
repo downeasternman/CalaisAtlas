@@ -8,8 +8,10 @@ import { CALAIS_2025_MILL_RATE } from "@/lib/tax/commitment-parser";
 import { isValidAccountNumber } from "@/lib/tax/owner-validate";
 import { SourceCitation } from "@/components/source/SourceCitation";
 import { PublicDisclaimer } from "@/components/meta/PublicDisclaimer";
-import { ComparableParcels } from "@/components/parcel/ComparableParcels";
+import { ComparableAssessmentsContent } from "@/components/parcel/ComparableParcels";
 import { InvestigatorFlagsBanner } from "@/components/parcel/InvestigatorFlagsBanner";
+import { AppealProcessNote } from "@/components/parcel/AppealProcessNote";
+import type { ComparablePeersResult } from "@/lib/analytics/comparable-peers";
 import type { PublicObservationView } from "@/lib/analytics/observation-display";
 
 type ParcelDetailPanelProps = {
@@ -18,6 +20,9 @@ type ParcelDetailPanelProps = {
   error: string | null;
   observations?: PublicObservationView[] | null;
   observationsLoading?: boolean;
+  comparablePeers?: ComparablePeersResult | null;
+  comparablesLoading?: boolean;
+  waitForPrintReady?: () => Promise<void>;
   onClose: () => void;
 };
 
@@ -147,6 +152,9 @@ export function ParcelDetailPanel({
   error,
   observations,
   observationsLoading = false,
+  comparablePeers,
+  comparablesLoading = false,
+  waitForPrintReady,
   onClose,
 }: ParcelDetailPanelProps) {
   const [dataQualityOpen, setDataQualityOpen] = useState(false);
@@ -195,9 +203,12 @@ export function ParcelDetailPanel({
     }
   };
 
-  const handlePrintReport = () => {
+  const handlePrintReport = async () => {
     setDataQualityOpen(true);
     setPrintStamp(new Date().toLocaleDateString("en-US"));
+    if (waitForPrintReady) {
+      await waitForPrintReady();
+    }
     window.print();
   };
 
@@ -317,7 +328,15 @@ export function ParcelDetailPanel({
           ) : null}
 
           {/* Comparable Assessments (Phase M) */}
-          <ComparableParcels parcelId={parcel.id} />
+          {comparablesLoading ? (
+            <div className="parcel-comparables-loading mt-3 border-t border-[var(--color-border)] pt-3">
+              <p className="text-xs text-[var(--color-text-secondary)]">
+                Loading comparable assessments…
+              </p>
+            </div>
+          ) : comparablePeers && !comparablePeers.unavailableReason ? (
+            <ComparableAssessmentsContent data={comparablePeers} />
+          ) : null}
 
           {parcel.accountNumber &&
           (isValidAccountNumber(parcel.accountNumber) ||
@@ -415,7 +434,7 @@ export function ParcelDetailPanel({
         </dl>
 
       {observationsLoading ? (
-        <p className="mt-3 text-xs text-[var(--color-text-secondary)]">
+        <p className="parcel-observations-loading mt-3 text-xs text-[var(--color-text-secondary)]">
           Loading research observations…
         </p>
       ) : (
@@ -433,6 +452,10 @@ export function ParcelDetailPanel({
             </p>
           ))}
         </div>
+      ) : null}
+
+      {parcel?.municipalityId ? (
+        <AppealProcessNote municipalityId={parcel.municipalityId} />
       ) : null}
         </div>
       ) : null}

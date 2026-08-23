@@ -1,0 +1,23 @@
+{
+  "municipalityId": "calais",
+  "taxYear": 2025,
+  "fiscalYearLabel": "July 1, 2025 – June 30, 2026",
+  "commitmentDate": "2025-09-09",
+  "appealDeadline": "2026-03-13",
+  "taxRate": 14.5,
+  "assessorPageUrl": "https://calaismaine.org/departments/assessing/",
+  "stateAbatementBulletinUrl": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/bull10.pdf",
+  "processSummary": "To challenge an assessment, request an abatement from the City Assessor within the posted appeal deadline. Maine law generally allows abatement requests within 185 days of the municipality commitment date; verify current deadlines and forms with the assessor.",
+  "sources": [
+    {
+      "name": "City of Calais Assessing",
+      "url": "https://calaismaine.org/departments/assessing/",
+      "asOfDate": "2026-08-23"
+    },
+    {
+      "name": "Maine Revenue Services Property Tax Division Bulletin No. 10",
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/bull10.pdf",
+      "asOfDate": null
+    }
+  ]
+}

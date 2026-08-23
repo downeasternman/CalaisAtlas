@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { MapFlyTarget, PlaceSearchResult } from "@/lib/types/explorer";
 import type { ParcelWithSources } from "@/lib/types/parcel";
+import type { ComparablePeersResult } from "@/lib/analytics/comparable-peers";
 import type {
   ObservationFeedRow,
   PublicObservationView,
@@ -12,6 +13,7 @@ import { bboxToFitBounds } from "@/lib/geo/bbox";
 import { Header } from "@/components/layout/Header";
 import { ObservationsFeed } from "@/components/explorer/ObservationsFeed";
 import { AtlasMap } from "@/components/map/AtlasMap";
+import type { CohortVisibility } from "@/components/map/ParcelValuationLegend";
 import { MapHint } from "@/components/map/MapHint";
 import { ParcelDetailPanel } from "@/components/parcel/ParcelDetailPanel";
 
@@ -19,12 +21,15 @@ export function AtlasExplorer() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlParcelHandled = useRef(false);
+  const comparablesReadyRef = useRef<Promise<void> | null>(null);
 
   const [selectedParcelId, setSelectedParcelId] = useState<string | null>(null);
   const [parcelDetail, setParcelDetail] = useState<ParcelWithSources | null>(null);
   const [parcelLoading, setParcelLoading] = useState(false);
   const [parcelError, setParcelError] = useState<string | null>(null);
   const [flyTarget, setFlyTarget] = useState<MapFlyTarget | null>(null);
+
+  const [cohortVisibility, setCohortVisibility] = useState<CohortVisibility>("both");
 
   const [observationsAvailable, setObservationsAvailable] = useState(false);
   const [observationsLoading, setObservationsLoading] = useState(true);
@@ -35,12 +40,21 @@ export function AtlasExplorer() {
   const [showFlaggedParcels, setShowFlaggedParcels] = useState(false);
   const [feedOpen, setFeedOpen] = useState(false);
 
+  const [comparablePeers, setComparablePeers] = useState<ComparablePeersResult | null>(null);
+  const [comparablesLoading, setComparablesLoading] = useState(false);
+
   const parcelObservations = useMemo(() => {
     if (!selectedParcelId) return [];
     return publicObservations.filter((observation) =>
       observation.parcelIds.includes(selectedParcelId),
     );
   }, [publicObservations, selectedParcelId]);
+
+  const waitForPrintReady = useCallback(async () => {
+    if (comparablesReadyRef.current) {
+      await comparablesReadyRef.current;
+    }
+  }, []);
 
   useEffect(() => {
     setObservationsLoading(true);
@@ -80,12 +94,35 @@ export function AtlasExplorer() {
     setParcelLoading(true);
     setParcelError(null);
     setParcelDetail(null);
+    setComparablePeers(null);
+    setComparablesLoading(true);
 
     if (syncUrl) {
       const params = new URLSearchParams(searchParams.toString());
       params.set("parcel", id);
       router.replace(`/?${params.toString()}`, { scroll: false });
     }
+
+    const comparablesPromise = fetch(`/api/parcels/${encodeURIComponent(id)}/comparables`)
+      .then(async (response) => {
+        if (response.status === 503) return null;
+        if (!response.ok) {
+          const body = (await response.json().catch(() => null)) as { error?: string } | null;
+          throw new Error(body?.error ?? "Could not load comparable assessments");
+        }
+        return (await response.json()) as ComparablePeersResult;
+      })
+      .then((data) => {
+        setComparablePeers(data);
+      })
+      .catch(() => {
+        setComparablePeers(null);
+      })
+      .finally(() => {
+        setComparablesLoading(false);
+      });
+
+    comparablesReadyRef.current = comparablesPromise;
 
     fetch(`/api/parcels/${encodeURIComponent(id)}`)
       .then(async (r) => {
@@ -157,6 +194,9 @@ export function AtlasExplorer() {
     setParcelDetail(null);
     setParcelError(null);
     setParcelLoading(false);
+    setComparablePeers(null);
+    setComparablesLoading(false);
+    comparablesReadyRef.current = null;
     const params = new URLSearchParams(searchParams.toString());
     params.delete("parcel");
     const next = params.toString();
@@ -175,6 +215,8 @@ export function AtlasExplorer() {
         observationsCount={observationFeed.length}
         onToggleObservationsFeed={observationsAvailable ? handleToggleObservationsFeed : undefined}
         observationsFeedOpen={feedOpen}
+        cohortVisibility={cohortVisibility}
+        flaggedCount={flaggedParcelIds.length}
       />
       <main className="map-container relative flex flex-1 flex-col">
         <AtlasMap
@@ -184,6 +226,8 @@ export function AtlasExplorer() {
           flaggedParcelIds={flaggedParcelIds}
           showFlaggedParcels={showFlaggedParcels}
           onShowFlaggedParcelsChange={setShowFlaggedParcels}
+          cohortVisibility={cohortVisibility}
+          onCohortVisibilityChange={setCohortVisibility}
           onParcelSelect={handleParcelSelect}
         />
         <MapHint />
@@ -202,6 +246,9 @@ export function AtlasExplorer() {
           error={parcelError}
           observations={parcelObservations}
           observationsLoading={observationsLoading && observationsAvailable}
+          comparablePeers={comparablePeers}
+          comparablesLoading={comparablesLoading}
+          waitForPrintReady={waitForPrintReady}
           onClose={handleParcelClose}
         />
       </main>

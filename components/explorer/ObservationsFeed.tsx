@@ -6,6 +6,7 @@ import {
   filterObservationFeedRows,
   observationTypeLabel,
 } from "@/lib/analytics/observation-display";
+import { observationFeedRowsToCsv } from "@/lib/export/parcel-export";
 
 type ObservationsFeedProps = {
   rows: ObservationFeedRow[];
@@ -52,6 +53,19 @@ export function ObservationsFeed({
       }),
     [rows, typeFilter, severityFilter, search],
   );
+
+  const exportFilteredCsv = () => {
+    const csv = observationFeedRowsToCsv(filteredRows);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `calais-observations-filtered-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
 
   if (!available) return null;
 
@@ -120,6 +134,15 @@ export function ObservationsFeed({
             <option value="low">Low</option>
           </select>
         </div>
+        {filteredRows.length > 0 ? (
+          <button
+            type="button"
+            onClick={exportFilteredCsv}
+            className="w-full rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-1.5 text-xs font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-land-paper)]"
+          >
+            Export filtered list (CSV)
+          </button>
+        ) : null}
       </div>
 
       <ul className="mt-3 space-y-2">

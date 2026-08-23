@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ParcelDetailPanel } from "@/components/parcel/ParcelDetailPanel";
+import type { ComparablePeersResult } from "@/lib/analytics/comparable-peers";
+import type { PublicObservationView } from "@/lib/analytics/observation-display";
 import type { ParcelWithSources } from "@/lib/types/parcel";
 
 const ADVISORY =
@@ -62,16 +64,55 @@ function baseParcel(
   };
 }
 
-function renderPanel(parcel: ParcelWithSources): string {
+function renderPanel(
+  parcel: ParcelWithSources,
+  extras: {
+    observations?: PublicObservationView[];
+    comparablePeers?: ComparablePeersResult | null;
+  } = {},
+): string {
   return renderToStaticMarkup(
     <ParcelDetailPanel
       parcel={parcel}
       loading={false}
       error={null}
+      observations={extras.observations}
+      comparablePeers={extras.comparablePeers}
       onClose={() => {}}
     />,
   );
 }
+
+const sampleComparablePeers: ComparablePeersResult = {
+  parcelId: "test-parcel",
+  cohort: "improved",
+  acreageBand: "lt2",
+  acreageBandLabel: "<2 ac",
+  targetLandPerAcre: 13000,
+  peerMedianLandPerAcre: 10000,
+  peerPoolN: 15,
+  varianceFromMedian: 0.3,
+  varianceHigh: true,
+  underpowered: false,
+  peers: [
+    {
+      parcelId: "peer-1",
+      mapLot: "003-001-002",
+      landPerAcre: 9500,
+      distanceM: 120,
+      gisAcreage: 1,
+    },
+  ],
+  unavailableReason: null,
+};
+
+const sampleObservation: PublicObservationView = {
+  id: "obs:test",
+  observationType: "similar_name_adjacent",
+  severity: "medium",
+  bannerText: "Potential ownership relationship requiring review.",
+  parcelIds: ["test-parcel"],
+};
 
 describe("ParcelDetailPanel public-owner advisory", () => {
   it("shows inline advisory for likely public owner", () => {
@@ -151,5 +192,21 @@ describe("ParcelDetailPanel print report", () => {
     expect(html).toContain("aria-label=\"Print or export parcel report\"");
     expect(html).toContain("parcel-print-header");
     expect(html).toContain("Calais Atlas — Parcel Report");
+  });
+
+  it("includes comparable assessments and investigator flags when provided", () => {
+    const html = renderPanel(baseParcel(), {
+      comparablePeers: sampleComparablePeers,
+      observations: [sampleObservation],
+    });
+    expect(html).toContain("Comparable Assessments");
+    expect(html).toContain("Research observation");
+    expect(html).toContain("Potential ownership relationship requiring review.");
+  });
+
+  it("omits comparables and flags when not provided", () => {
+    const html = renderPanel(baseParcel());
+    expect(html).not.toContain("Comparable Assessments");
+    expect(html).not.toContain("Research observation");
   });
 });

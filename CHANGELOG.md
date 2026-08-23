@@ -84,6 +84,16 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Map toggle to highlight flagged parcels with amber outline
 - Filterable research observations feed in explorer chrome
 
+### Added (P1)
+
+- Print report includes comparable assessments table and investigator flags when loaded
+
+### Added (J)
+
+- Parcel CSV/GeoJSON export with cohort and flagged-only filters
+- Observations feed CSV export for filtered list
+- Calais appeal-process note with sourced deadline and assessor link
+
 - Over-join that painted BAILEY (and similar) onto sibling `003-001-*` parcels via parent map-lot keys
 - Basemap drew road lines without street-name labels despite OSM `name` in tiles
 
