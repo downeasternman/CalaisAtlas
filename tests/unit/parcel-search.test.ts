@@ -32,6 +32,36 @@ const fixtures: SearchableParcel[] = [
     accountNumber: null,
     rank: 0,
   },
+  {
+    id: "p3",
+    label: "Germain Street",
+    subtitle: "010-001-001",
+    ownerNameNormalized: "calais properties llc",
+    situsNormalized: "germain street",
+    mapLotNormalized: "010-001-001",
+    accountNormalized: "2001",
+    municipalityId: "calais",
+    mapLot: "010-001-001",
+    ownerName: "CALAIS PROPERTIES LLC",
+    situsAddress: "Germain Street",
+    accountNumber: "2001",
+    rank: 0,
+  },
+  {
+    id: "p4",
+    label: "456 Oak Ave",
+    subtitle: "010-002-002 · SMITH, ROBERT · 2002",
+    ownerNameNormalized: "smith robert",
+    situsNormalized: "456 oak ave",
+    mapLotNormalized: "010-002-002",
+    accountNormalized: "2002",
+    municipalityId: "calais",
+    mapLot: "010-002-002",
+    ownerName: "SMITH, ROBERT",
+    situsAddress: "456 Oak Ave",
+    accountNumber: "2002",
+    rank: 0,
+  },
 ];
 
 describe("searchParcels", () => {
@@ -53,5 +83,28 @@ describe("searchParcels", () => {
   it("matches address substring", () => {
     const results = searchParcels(fixtures, "main st");
     expect(results[0]?.id).toBe("p1");
+  });
+
+  it("fuzzy-matches a misspelled street name", () => {
+    const results = searchParcels(fixtures, "German Streat");
+    expect(results[0]?.id).toBe("p3");
+    expect(results[0]?.situsAddress).toBe("Germain Street");
+  });
+
+  it("fuzzy-matches a misspelled owner surname", () => {
+    const results = searchParcels(fixtures, "smith robrt");
+    expect(results[0]?.id).toBe("p4");
+    expect(results[0]?.ownerName).toBe("SMITH, ROBERT");
+  });
+
+  it("skips fuzzy when strict matching already found results", () => {
+    const results = searchParcels(fixtures, "1001");
+    expect(results).toHaveLength(1);
+    expect(results[0]?.id).toBe("p1");
+  });
+
+  it("does not fuzzy-flood on very short queries", () => {
+    const results = searchParcels(fixtures, "xy");
+    expect(results).toHaveLength(0);
   });
 });

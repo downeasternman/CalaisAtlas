@@ -133,6 +133,68 @@ export function scoreParcel(
   return 0;
 }
 
+const FUZZY_BASE_SCORE = 30;
+const FUZZY_MIN_SCORE = 15;
+
+function levenshtein(a: string, b: string): number {
+  if (a === b) return 0;
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+
+  const rows = a.length + 1;
+  const cols = b.length + 1;
+  const matrix: number[] = new Array(cols);
+
+  for (let j = 0; j < cols; j++) matrix[j] = j;
+
+  for (let i = 1; i < rows; i++) {
+    let prev = i;
+    for (let j = 1; j < cols; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      const next = Math.min(
+        matrix[j]! + 1,
+        prev + 1,
+        matrix[j - 1]! + cost,
+      );
+      matrix[j - 1] = prev;
+      prev = next;
+    }
+    matrix[cols - 1] = prev;
+  }
+
+  return matrix[cols - 1]!;
+}
+
+function maxEditDistance(queryLength: number): number {
+  if (queryLength <= 3) return 0;
+  if (queryLength <= 6) return 1;
+  return Math.min(3, Math.floor(queryLength / 4));
+}
+
+function minFieldEditDistance(queryNormalized: string, parcel: SearchableParcel): number | null {
+  const cap = maxEditDistance(queryNormalized.length);
+  if (cap === 0) return null;
+
+  let best: number | null = null;
+  for (const field of [parcel.situsNormalized, parcel.ownerNameNormalized]) {
+    if (!field) continue;
+    const distance = levenshtein(queryNormalized, field);
+    if (distance <= cap) {
+      best = best === null ? distance : Math.min(best, distance);
+    }
+  }
+  return best;
+}
+
+export function scoreParcelFuzzy(queryNormalized: string, parcel: SearchableParcel): number {
+  if (!queryNormalized) return 0;
+
+  const distance = minFieldEditDistance(queryNormalized, parcel);
+  if (distance === null) return 0;
+
+  return Math.max(FUZZY_MIN_SCORE, FUZZY_BASE_SCORE - distance + parcel.rank);
+}
+
 export function searchParcels(
   parcels: SearchableParcel[],
   query: string,
@@ -150,6 +212,15 @@ export function searchParcels(
     const score = scoreParcel(q, mapLotQuery, accountQuery, parcel);
     if (score > 0) {
       results.push({ ...parcel, score });
+    }
+  }
+
+  if (results.length === 0) {
+    for (const parcel of parcels) {
+      const score = scoreParcelFuzzy(q, parcel);
+      if (score > 0) {
+        results.push({ ...parcel, score });
+      }
     }
   }
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import type { ParcelWithSources } from "@/lib/types/parcel";
 import { forestEnrollmentFromAttrs } from "@/lib/tax/tree-growth";
+import { CALAIS_2025_MILL_RATE } from "@/lib/tax/commitment-parser";
 import { isValidAccountNumber } from "@/lib/tax/owner-validate";
 import { SourceCitation } from "@/components/source/SourceCitation";
 import { PublicDisclaimer } from "@/components/meta/PublicDisclaimer";
@@ -81,6 +82,43 @@ function formatForestEnrollment(parcel: ParcelWithSources): string | null {
   return parts.join(" · ");
 }
 
+// Calais 2025 mill rate; move to per-jurisdiction config when multi-town tax display ships.
+function estimatedAnnualClassificationSavings(classificationValue: number): number {
+  return Math.round(classificationValue * CALAIS_2025_MILL_RATE * 100) / 100;
+}
+
+function classificationSavingsSentence(classificationValue: number): string {
+  const savings = estimatedAnnualClassificationSavings(classificationValue);
+  const formatted = formatCurrency(String(savings), 2);
+  return `This classification saves the owner an estimated ${formatted}/year versus standard residential valuation.`;
+}
+
+function exemptionClassificationValue(parcel: ParcelWithSources): number | null {
+  if (!parcel.assessedExemptionValue) return null;
+  const amount = Number(parcel.assessedExemptionValue.replace(/,/g, ""));
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  return amount;
+}
+
+function treeGrowthClassificationValue(parcel: ParcelWithSources): number | null {
+  const enrollment = forestEnrollmentFromAttrs(parcel.attrsRaw);
+  if (!enrollment) return null;
+
+  const total = [enrollment.softValue, enrollment.mixedValue, enrollment.hardValue]
+    .filter((value): value is number => value != null && value > 0)
+    .reduce((sum, value) => sum + value, 0);
+
+  return total > 0 ? total : null;
+}
+
+function ClassificationSavingsNote({ classificationValue }: { classificationValue: number }) {
+  return (
+    <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
+      {classificationSavingsSentence(classificationValue)}
+    </p>
+  );
+}
+
 function cohortLabel(cohort: number | null | undefined): string {
   if (cohort === 1) return "improved";
   if (cohort === 0) return "unimproved";
@@ -110,6 +148,8 @@ export function ParcelDetailPanel({
   if (!loading && !parcel && !error) return null;
 
   const forestSummary = parcel ? formatForestEnrollment(parcel) : null;
+  const exemptionSavingsValue = parcel ? exemptionClassificationValue(parcel) : null;
+  const treeGrowthSavingsValue = parcel ? treeGrowthClassificationValue(parcel) : null;
   const isHomestead =
     parcel?.homestead === true || parcel?.attrsRaw?.homesteadLabel === true;
   const mailLines = formatMailLines(parcel?.mailAddress ?? null);
@@ -242,6 +282,13 @@ export function ParcelDetailPanel({
                 </span>
               )}
             </span>
+            {parcel.likelyPublicOwner &&
+            !parcel.bookFullyExempt &&
+            !parcel.fullyExempt ? (
+              <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
+                Owner name pattern suggests a public/institutional entity, unconfirmed
+              </p>
+            ) : null}
           </Field>
 
           {mailLines.length > 0 ? (
@@ -279,6 +326,9 @@ export function ParcelDetailPanel({
                   </span>
                 ) : null}
               </span>
+              {exemptionSavingsValue != null ? (
+                <ClassificationSavingsNote classificationValue={exemptionSavingsValue} />
+              ) : null}
             </Field>
           ) : isHomestead ? (
             <Field label="Exemption">
@@ -286,7 +336,14 @@ export function ParcelDetailPanel({
             </Field>
           ) : null}
 
-          {forestSummary ? <Field label="Tree Growth">{forestSummary}</Field> : null}
+          {forestSummary ? (
+            <Field label="Tree Growth">
+              {forestSummary}
+              {treeGrowthSavingsValue != null ? (
+                <ClassificationSavingsNote classificationValue={treeGrowthSavingsValue} />
+              ) : null}
+            </Field>
+          ) : null}
 
           {parcel.gisAcreage || parcel.taxAcreage || parcel.acreage ? (
             <Field label="Acreage">

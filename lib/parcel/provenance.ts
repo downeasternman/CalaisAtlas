@@ -59,13 +59,5 @@ export function getParcelWarnings(parcel: ParcelWithSources): ParcelWarning[] {
     });
   }
 
-  if (parcel.likelyPublicOwner && !parcel.bookFullyExempt && !parcel.fullyExempt) {
-    warnings.push({
-      code: "likely_public_owner",
-      message: "Owner appears to be a public or institutional entity; map color uses assessment cohort, not exemption fill.",
-      severity: "info",
-    });
-  }
-
   return warnings;
 }

@@ -51,6 +51,18 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Production TypeScript build (`RobbinstonMergedRecord` missing `taxAmount` / `taxAcreage`)
 - Parcel API returns 503 when runtime data is missing instead of silent empty results
 
+### Added (G3)
+
+- Typo-tolerant parcel search: Levenshtein fallback on normalized owner/situs when strict tiers return no results
+
+### Added (G4)
+
+- Inline public/institutional owner advisory on parcel panel Owner field when `likelyPublicOwner` is set
+
+### Added (O)
+
+- Parcel panel shows estimated annual tax savings for exemption and tree-growth classifications (Calais 2025 mill rate)
+
 - Over-join that painted BAILEY (and similar) onto sibling `003-001-*` parcels via parent map-lot keys
 - Basemap drew road lines without street-name labels despite OSM `name` in tiles
 
