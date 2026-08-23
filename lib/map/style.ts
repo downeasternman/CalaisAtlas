@@ -72,6 +72,27 @@ function parcelLayers(): StyleSpecification["layers"] {
       },
     },
     {
+      id: LAYER_IDS.PARCEL_FLAGGED,
+      type: "line",
+      source: SOURCE_IDS.PARCELS,
+      "source-layer": "parcels",
+      minzoom: 10,
+      filter: ["==", ["get", "id"], ""],
+      paint: {
+        "line-color": "#c47a00",
+        "line-width": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          10,
+          2.5,
+          14,
+          4,
+        ],
+        "line-opacity": 1,
+      },
+    },
+    {
       id: LAYER_IDS.PARCEL_HOMESTEAD,
       type: "symbol",
       source: SOURCE_IDS.PARCELS,

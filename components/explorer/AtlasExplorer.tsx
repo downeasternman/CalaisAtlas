@@ -1,11 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { MapFlyTarget, PlaceSearchResult } from "@/lib/types/explorer";
 import type { ParcelWithSources } from "@/lib/types/parcel";
+import type {
+  ObservationFeedRow,
+  PublicObservationView,
+} from "@/lib/analytics/observation-display";
 import { bboxToFitBounds } from "@/lib/geo/bbox";
 import { Header } from "@/components/layout/Header";
+import { ObservationsFeed } from "@/components/explorer/ObservationsFeed";
 import { AtlasMap } from "@/components/map/AtlasMap";
 import { MapHint } from "@/components/map/MapHint";
 import { ParcelDetailPanel } from "@/components/parcel/ParcelDetailPanel";
@@ -20,6 +25,55 @@ export function AtlasExplorer() {
   const [parcelLoading, setParcelLoading] = useState(false);
   const [parcelError, setParcelError] = useState<string | null>(null);
   const [flyTarget, setFlyTarget] = useState<MapFlyTarget | null>(null);
+
+  const [observationsAvailable, setObservationsAvailable] = useState(false);
+  const [observationsLoading, setObservationsLoading] = useState(true);
+  const [observationsError, setObservationsError] = useState<string | null>(null);
+  const [publicObservations, setPublicObservations] = useState<PublicObservationView[]>([]);
+  const [observationFeed, setObservationFeed] = useState<ObservationFeedRow[]>([]);
+  const [flaggedParcelIds, setFlaggedParcelIds] = useState<string[]>([]);
+  const [showFlaggedParcels, setShowFlaggedParcels] = useState(false);
+  const [feedOpen, setFeedOpen] = useState(false);
+
+  const parcelObservations = useMemo(() => {
+    if (!selectedParcelId) return [];
+    return publicObservations.filter((observation) =>
+      observation.parcelIds.includes(selectedParcelId),
+    );
+  }, [publicObservations, selectedParcelId]);
+
+  useEffect(() => {
+    setObservationsLoading(true);
+    setObservationsError(null);
+    fetch("/api/observations")
+      .then(async (response) => {
+        if (response.status === 503) {
+          setObservationsAvailable(false);
+          setPublicObservations([]);
+          setObservationFeed([]);
+          setFlaggedParcelIds([]);
+          return;
+        }
+        if (!response.ok) {
+          const body = (await response.json().catch(() => null)) as { error?: string } | null;
+          throw new Error(body?.error ?? "Could not load observations");
+        }
+        const data = (await response.json()) as {
+          observations: PublicObservationView[];
+          feed: ObservationFeedRow[];
+          flaggedParcelIds: string[];
+        };
+        setObservationsAvailable(true);
+        setPublicObservations(data.observations);
+        setObservationFeed(data.feed);
+        setFlaggedParcelIds(data.flaggedParcelIds);
+      })
+      .catch((err: Error) => {
+        setObservationsAvailable(false);
+        setObservationsError(err.message || "Could not load observations.");
+      })
+      .finally(() => setObservationsLoading(false));
+  }, []);
 
   const loadParcel = useCallback((id: string, syncUrl = true) => {
     setSelectedParcelId(id);
@@ -109,24 +163,45 @@ export function AtlasExplorer() {
     router.replace(next ? `/?${next}` : "/", { scroll: false });
   }, [router, searchParams]);
 
+  const handleToggleObservationsFeed = useCallback(() => {
+    setFeedOpen((open) => !open);
+  }, []);
+
   return (
     <div className="flex h-screen flex-col atlas-chrome-bg">
       <Header
         onPlaceSelect={handlePlaceSelect}
         onParcelSelect={handleParcelSelect}
+        observationsCount={observationFeed.length}
+        onToggleObservationsFeed={observationsAvailable ? handleToggleObservationsFeed : undefined}
+        observationsFeedOpen={feedOpen}
       />
       <main className="map-container relative flex flex-1 flex-col">
         <AtlasMap
           selectedMunicipalityId="calais"
           selectedParcelId={selectedParcelId}
           flyTarget={flyTarget}
+          flaggedParcelIds={flaggedParcelIds}
+          showFlaggedParcels={showFlaggedParcels}
+          onShowFlaggedParcelsChange={setShowFlaggedParcels}
           onParcelSelect={handleParcelSelect}
         />
         <MapHint />
+        <ObservationsFeed
+          rows={observationFeed}
+          loading={observationsLoading}
+          error={observationsError}
+          available={observationsAvailable}
+          open={feedOpen}
+          onOpenChange={setFeedOpen}
+          onParcelSelect={handleParcelSelect}
+        />
         <ParcelDetailPanel
           parcel={parcelDetail}
           loading={parcelLoading}
           error={parcelError}
+          observations={parcelObservations}
+          observationsLoading={observationsLoading && observationsAvailable}
           onClose={handleParcelClose}
         />
       </main>

@@ -7,6 +7,9 @@ export type CohortVisibility = "both" | "improved" | "unimproved";
 type ParcelValuationLegendProps = {
   cohortVisibility: CohortVisibility;
   onCohortVisibilityChange: (mode: CohortVisibility) => void;
+  showFlaggedParcels: boolean;
+  onShowFlaggedParcelsChange: (show: boolean) => void;
+  flaggedCount: number;
 };
 
 function GradientBar({ label }: { label: string }) {
@@ -34,6 +37,9 @@ function GradientBar({ label }: { label: string }) {
 export function ParcelValuationLegend({
   cohortVisibility,
   onCohortVisibilityChange,
+  showFlaggedParcels,
+  onShowFlaggedParcelsChange,
+  flaggedCount,
 }: ParcelValuationLegendProps) {
   const [open, setOpen] = useState(true);
 
@@ -134,6 +140,37 @@ export function ParcelValuationLegend({
                 </div>
               </div>
             </div>
+
+            {flaggedCount > 0 ? (
+              <>
+                <div className="flex items-start gap-2 border-t border-[var(--color-border)] pt-1.5">
+                  <span
+                    className="inline-block h-3 w-3 shrink-0 rounded-sm border-2 border-[#c47a00] bg-transparent"
+                    aria-hidden
+                  />
+                  <div>
+                    <div className="text-[var(--color-text-primary)]">Research observation</div>
+                    <div className="text-[10px] italic md:text-[11px]">
+                      Flagged parcel outline from deterministic scans
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onShowFlaggedParcelsChange(!showFlaggedParcels)}
+                  aria-pressed={showFlaggedParcels}
+                  className={`w-full rounded px-2 py-1.5 text-[9px] font-medium md:text-[10px] ${
+                    showFlaggedParcels
+                      ? "bg-[#c47a00] text-white"
+                      : "bg-[var(--color-land-paper)] text-[var(--color-text-primary)] hover:bg-[var(--color-land-warm)]"
+                  }`}
+                >
+                  {showFlaggedParcels
+                    ? `Hide flagged parcels (${flaggedCount})`
+                    : `Show flagged parcels (${flaggedCount})`}
+                </button>
+              </>
+            ) : null}
 
             <p className="pt-0.5 text-[9px] italic leading-snug md:text-[10px]">
               2025-26 RE Commitment · percentile within each cohort (assessed total ÷ GIS

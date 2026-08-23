@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { getObservationsLoadStatus } from "@/lib/data/analytics";
 import { getParcelsLoadStatus } from "@/lib/data/parcels";
 import { getPlacesLoadStatus } from "@/lib/data/places";
 import { getParcelSearchLoadStatus } from "@/lib/data/parcel-search";
@@ -42,10 +43,11 @@ async function tilesPresent(): Promise<boolean> {
 }
 
 export async function GET() {
-  const [parcels, places, parcelSearch, release, tiles] = await Promise.all([
+  const [parcels, places, parcelSearch, observations, release, tiles] = await Promise.all([
     getParcelsLoadStatus(),
     getPlacesLoadStatus(),
     getParcelSearchLoadStatus(),
+    getObservationsLoadStatus("calais"),
     loadReleaseManifest(),
     tilesPresent(),
   ]);
@@ -60,6 +62,7 @@ export async function GET() {
       parcels,
       places,
       parcelSearch,
+      observations,
       search,
     },
     coverage: release

@@ -11,6 +11,7 @@ export const LAYER_IDS = {
   PARCEL_FILL: "parcel-fill",
   PARCEL_LINE: "parcel-line",
   PARCEL_SELECTED: "parcel-selected",
+  PARCEL_FLAGGED: "parcel-flagged",
   PARCEL_HOMESTEAD: "parcel-homestead",
 } as const;
 

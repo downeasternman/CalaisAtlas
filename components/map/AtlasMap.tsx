@@ -8,6 +8,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { CALAIS_BBOX } from "@/lib/geo/calais";
 import { bboxToFitBounds } from "@/lib/geo/bbox";
 import { LAYER_IDS } from "@/lib/map/layers";
+import { observationFlaggedParcelFilter } from "@/lib/analytics/observation-display";
 import {
   cohortVisibilityFilter,
   homesteadVisibilityFilter,
@@ -38,6 +39,9 @@ type AtlasMapProps = {
   selectedMunicipalityId: string | null;
   selectedParcelId: string | null;
   flyTarget: MapFlyTarget | null;
+  flaggedParcelIds: string[];
+  showFlaggedParcels: boolean;
+  onShowFlaggedParcelsChange: (show: boolean) => void;
   onParcelSelect: (parcelId: string) => void;
 };
 
@@ -45,6 +49,9 @@ export function AtlasMap({
   selectedMunicipalityId,
   selectedParcelId,
   flyTarget,
+  flaggedParcelIds,
+  showFlaggedParcels,
+  onShowFlaggedParcelsChange,
   onParcelSelect,
 }: AtlasMapProps) {
   const mapRef = useRef<MapRef>(null);
@@ -118,6 +125,18 @@ export function AtlasMap({
     if (!mapReady) return;
     const map = mapRef.current?.getMap();
     if (!map) return;
+    if (!map.getLayer(LAYER_IDS.PARCEL_FLAGGED)) return;
+
+    const filter = showFlaggedParcels
+      ? observationFlaggedParcelFilter(flaggedParcelIds)
+      : ["==", ["get", "id"], ""];
+    map.setFilter(LAYER_IDS.PARCEL_FLAGGED, filter);
+  }, [mapReady, showFlaggedParcels, flaggedParcelIds]);
+
+  useEffect(() => {
+    if (!mapReady) return;
+    const map = mapRef.current?.getMap();
+    if (!map) return;
     return setupParcelClickHandler(map, onParcelSelect);
   }, [mapReady, onParcelSelect]);
 
@@ -164,6 +183,9 @@ export function AtlasMap({
       <ParcelValuationLegend
         cohortVisibility={cohortVisibility}
         onCohortVisibilityChange={setCohortVisibility}
+        showFlaggedParcels={showFlaggedParcels}
+        onShowFlaggedParcelsChange={onShowFlaggedParcelsChange}
+        flaggedCount={flaggedParcelIds.length}
       />
     </div>
   );

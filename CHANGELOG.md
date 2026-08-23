@@ -78,6 +78,12 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 - Comparable Assessments panel section with acreage-band peer table and 15% variance highlight
 
+### Added (N)
+
+- Investigator flag banners on parcel panel from Phase I observations
+- Map toggle to highlight flagged parcels with amber outline
+- Filterable research observations feed in explorer chrome
+
 - Over-join that painted BAILEY (and similar) onto sibling `003-001-*` parcels via parent map-lot keys
 - Basemap drew road lines without street-name labels despite OSM `name` in tiles
 

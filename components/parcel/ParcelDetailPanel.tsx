@@ -9,11 +9,15 @@ import { isValidAccountNumber } from "@/lib/tax/owner-validate";
 import { SourceCitation } from "@/components/source/SourceCitation";
 import { PublicDisclaimer } from "@/components/meta/PublicDisclaimer";
 import { ComparableParcels } from "@/components/parcel/ComparableParcels";
+import { InvestigatorFlagsBanner } from "@/components/parcel/InvestigatorFlagsBanner";
+import type { PublicObservationView } from "@/lib/analytics/observation-display";
 
 type ParcelDetailPanelProps = {
   parcel: ParcelWithSources | null;
   loading: boolean;
   error: string | null;
+  observations?: PublicObservationView[] | null;
+  observationsLoading?: boolean;
   onClose: () => void;
 };
 
@@ -141,6 +145,8 @@ export function ParcelDetailPanel({
   parcel,
   loading,
   error,
+  observations,
+  observationsLoading = false,
   onClose,
 }: ParcelDetailPanelProps) {
   const [dataQualityOpen, setDataQualityOpen] = useState(false);
@@ -408,7 +414,13 @@ export function ParcelDetailPanel({
           ) : null}
         </dl>
 
-      {/* Phase N: investigator flags banner — mount here when observations prop exists */}
+      {observationsLoading ? (
+        <p className="mt-3 text-xs text-[var(--color-text-secondary)]">
+          Loading research observations…
+        </p>
+      ) : (
+        <InvestigatorFlagsBanner observations={observations ?? []} />
+      )}
 
       {parcel?.warnings && parcel.warnings.length > 0 ? (
         <div className="mt-3 space-y-1">
